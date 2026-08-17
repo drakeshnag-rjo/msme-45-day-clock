@@ -1,0 +1,1531 @@
+<title>The 45-Day Clock</title>
+
+<style>
+  :root {
+    --ground: #eceef2;
+    --surface: #ffffff;
+    --surface-sunk: #f4f6f9;
+    --rule: #d5dae2;
+    --rule-strong: #b3bcc9;
+
+    --ink: #161a22;
+    --ink-soft: #59616f;
+    --ink-faint: #838d9c;
+
+    --accent: #33438c;
+    --accent-quiet: #e0e5f5;
+
+    --alarm: #c42b1c;
+    --alarm-quiet: #fae3e0;
+
+    --warn: #8a5c0a;
+    --warn-quiet: #f7ecd6;
+
+    --good: #1f6f4a;
+    --good-quiet: #dcece3;
+
+    --shadow: 0 1px 2px rgba(22, 26, 34, .06), 0 10px 26px -14px rgba(22, 26, 34, .22);
+
+    --display: "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0f1116;
+      --surface: #181c25;
+      --surface-sunk: #13161d;
+      --rule: #2a3140;
+      --rule-strong: #3d4657;
+
+      --ink: #e6e9f0;
+      --ink-soft: #9aa3b4;
+      --ink-faint: #737d90;
+
+      --accent: #8f9ee8;
+      --accent-quiet: #1b2140;
+
+      --alarm: #ff8571;
+      --alarm-quiet: #3d1a16;
+
+      --warn: #dda63f;
+      --warn-quiet: #382a10;
+
+      --good: #55c58e;
+      --good-quiet: #113224;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 26px -14px rgba(0, 0, 0, .7);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0f1116;
+    --surface: #181c25;
+    --surface-sunk: #13161d;
+    --rule: #2a3140;
+    --rule-strong: #3d4657;
+
+    --ink: #e6e9f0;
+    --ink-soft: #9aa3b4;
+    --ink-faint: #737d90;
+
+    --accent: #8f9ee8;
+    --accent-quiet: #1b2140;
+
+    --alarm: #ff8571;
+    --alarm-quiet: #3d1a16;
+
+    --warn: #dda63f;
+    --warn-quiet: #382a10;
+
+    --good: #55c58e;
+    --good-quiet: #113224;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 26px -14px rgba(0, 0, 0, .7);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 30px 20px 80px; }
+
+  /* ---- masthead ---- */
+  .masthead {
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 18px;
+    margin-bottom: 26px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--alarm);
+    margin: 0 0 8px;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(30px, 4.4vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .standfirst { margin: 12px 0 0; color: var(--ink-soft); max-width: 62ch; }
+
+  /* ---- layout ---- */
+  .columns {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+  }
+  @media (max-width: 940px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .rail { position: static !important; }
+  }
+
+  .rail { position: sticky; top: 18px; }
+  .statement { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  /* ---- panels ---- */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface-sunk);
+  }
+
+  .panel-head h2 {
+    font-family: var(--display);
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .panel-body { padding: 18px; }
+  .panel-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; max-width: 66ch; }
+
+  /* ---- form ---- */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fields .wide { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+  .field > span {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  input[type="number"], input[type="date"], select {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 7px 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  input:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .check {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink-soft); grid-column: 1 / -1;
+  }
+  .check input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+  details.more { grid-column: 1 / -1; }
+  details.more > summary {
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 6px 0;
+  }
+  details.more[open] > summary { margin-bottom: 8px; }
+
+  /* ---- the clock ---- */
+  .clock-wrap { padding: 18px 18px 6px; }
+  svg.clock { display: block; width: 100%; height: auto; }
+
+  .headline-row {
+    display: flex; flex-wrap: wrap; gap: 8px 28px;
+    padding: 4px 18px 18px;
+  }
+  .figure { display: flex; flex-direction: column; }
+  .figure .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .figure .value {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: clamp(19px, 2.9vw, 27px); font-weight: 600; letter-spacing: -.02em;
+  }
+  .figure.is-alarm .value { color: var(--alarm); }
+  .figure.is-good .value { color: var(--good); }
+
+  /* ---- tiles ---- */
+  .tiles {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px; background: var(--rule); border-top: 1px solid var(--rule);
+  }
+  .tile { background: var(--surface); padding: 13px 18px; }
+  .tile .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: 3px;
+  }
+  .tile .value {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 18px; font-weight: 600;
+  }
+  .tile .sub { font-size: 12px; color: var(--ink-faint); display: block; margin-top: 2px; }
+
+  /* ---- verdicts ---- */
+  .verdict {
+    display: block; padding: 15px 18px;
+    border-left: 3px solid var(--accent); background: var(--accent-quiet); border-radius: 2px;
+  }
+  .verdict.is-alarm { border-left-color: var(--alarm); background: var(--alarm-quiet); }
+  .verdict.is-warn { border-left-color: var(--warn); background: var(--warn-quiet); }
+  .verdict.is-good { border-left-color: var(--good); background: var(--good-quiet); }
+  .verdict p { margin: 0; font-size: 14px; max-width: 70ch; }
+  .verdict p + p { margin-top: 8px; color: var(--ink-soft); }
+  .verdict .big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  .pill {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px;
+    border-radius: 2px; border: 1px solid currentColor;
+  }
+  .pill.good { color: var(--good); }
+  .pill.warn { color: var(--warn); }
+  .pill.alarm { color: var(--alarm); }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+
+  /* ---- calendar strip ---- */
+  .calendar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 6px; padding: 0 18px 18px;
+  }
+  .month {
+    border: 1px solid var(--rule); border-radius: 2px;
+    padding: 8px 9px; background: var(--surface-sunk);
+  }
+  .month.has-leverage { background: var(--good-quiet); border-color: var(--good); }
+  .month .m {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .month .d {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 15px; font-weight: 600;
+  }
+  .month.has-leverage .d { color: var(--good); }
+  .month .t { font-size: 11px; color: var(--ink-faint); }
+
+  /* ---- tables ---- */
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 200px; }
+  thead th {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600; background: var(--surface-sunk);
+  }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  tr.pick td { background: var(--good-quiet); }
+  tr.pick td:first-child { box-shadow: inset 3px 0 0 var(--good); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .tall { max-height: 320px; overflow: auto; }
+
+  /* ---- letter ---- */
+  pre.letter {
+    margin: 0; padding: 18px;
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    white-space: pre-wrap; word-wrap: break-word;
+    color: var(--ink);
+    max-height: 460px; overflow: auto;
+  }
+
+  button.copy {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    background: var(--accent); color: var(--surface);
+    border: 0; border-radius: 2px; padding: 7px 12px; cursor: pointer;
+  }
+  :root[data-theme="dark"] button.copy, :root:not([data-theme="light"]) button.copy { color: #0f1116; }
+  .copy-status { font-size: 12px; color: var(--ink-soft); margin-left: 10px; }
+
+  .error {
+    padding: 14px 18px; border-left: 3px solid var(--alarm);
+    background: var(--alarm-quiet); font-size: 14px; border-radius: 2px;
+  }
+
+  .colophon {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule);
+    font-size: 12.5px; color: var(--ink-faint); max-width: 80ch;
+  }
+  .colophon p { margin: 0 0 8px; }
+  .colophon strong { color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">MSMED Act 2006 &middot; s.15, s.16 &middot; s.43B(h) Income Tax Act</p>
+    <h1>The 45-day clock</h1>
+    <p class="standfirst">
+      A large buyer hands you Net 90 and you sign it. If you are a micro or small
+      enterprise, that term is void beyond day 45, interest has been running since
+      day 46, and every day the buyer stalls costs them more than it costs you.
+      This works out exactly how much.
+    </p>
+  </header>
+
+  <div class="columns">
+    <form class="rail" id="controls" autocomplete="off">
+      <section class="panel">
+        <div class="panel-head"><h2>The invoice</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field wide">
+              <span>Invoice amount (&#8377;)</span>
+              <input type="number" id="invoiceAmount" value="1000000" min="1000" step="10000" />
+            </label>
+            <label class="field">
+              <span>Goods accepted on</span>
+              <input type="date" id="acceptanceDate" value="2026-04-10" />
+            </label>
+            <label class="field">
+              <span>Credit days agreed</span>
+              <input type="number" id="agreedDays" value="90" min="0" max="365" step="1" />
+            </label>
+            <label class="field">
+              <span>Today</span>
+              <input type="date" id="asOfDate" value="2026-08-17" />
+            </label>
+            <label class="field">
+              <span>You expect payment</span>
+              <input type="date" id="expectedPaymentDate" value="2026-11-30" />
+            </label>
+            <label class="field">
+              <span>Your investment (&#8377;cr)</span>
+              <input type="number" id="investmentCr" value="1" min="0" step="0.5" />
+            </label>
+            <label class="field">
+              <span>Your turnover (&#8377;cr)</span>
+              <input type="number" id="turnoverCr" value="6" min="0" step="1" />
+            </label>
+
+            <label class="check">
+              <input type="checkbox" id="udyamRegistered" checked />
+              Udyam registered
+            </label>
+            <label class="check">
+              <input type="checkbox" id="hasWrittenAgreement" checked />
+              Terms are in writing
+            </label>
+            <label class="check">
+              <input type="checkbox" id="isTrader" />
+              We are a trader (not a manufacturer or service provider)
+            </label>
+
+            <details class="more">
+              <summary>Money, discounts &amp; rates</summary>
+              <div class="fields">
+                <label class="field">
+                  <span>Your cost of capital %</span>
+                  <input type="number" id="costOfCapitalPct" value="14" min="0" max="40" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>TReDS / factoring %</span>
+                  <input type="number" id="factoringRatePct" value="9" min="0" max="30" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>Discount they want %</span>
+                  <input type="number" id="discountPct" value="2" min="0" max="20" step="0.25" />
+                </label>
+                <label class="field">
+                  <span>...to pay on day</span>
+                  <input type="number" id="discountDays" value="10" min="0" max="180" step="1" />
+                </label>
+                <label class="field">
+                  <span>Buyer's tax rate %</span>
+                  <input type="number" id="buyerTaxRatePct" value="25.168" min="0" max="50" step="0.1" />
+                </label>
+                <label class="field">
+                  <span>RBI bank rate %</span>
+                  <input type="number" id="bankRatePct" value="5.5" min="0" max="20" step="0.25" />
+                </label>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <div class="statement">
+      <div id="errorBox"></div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Where the clock stands</h2>
+          <span class="pill" id="tierPill">&nbsp;</span>
+        </div>
+        <div class="clock-wrap"><div id="clock"></div></div>
+        <div class="headline-row">
+          <div class="figure is-alarm">
+            <span class="label">Days overdue</span>
+            <span class="value" id="fDays">&mdash;</span>
+          </div>
+          <div class="figure">
+            <span class="label">Interest accrued under s.16</span>
+            <span class="value" id="fInterest">&mdash;</span>
+          </div>
+          <div class="figure">
+            <span class="label">Total you can invoice today</span>
+            <span class="value" id="fTotal">&mdash;</span>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile">
+            <span class="label">Statutory rate</span>
+            <span class="value" id="tRate">&mdash;</span>
+            <span class="sub" id="tRateSub">&nbsp;</span>
+          </div>
+          <div class="tile">
+            <span class="label">Payment was due</span>
+            <span class="value" id="tDue">&mdash;</span>
+            <span class="sub" id="tDueSub">&nbsp;</span>
+          </div>
+          <div class="tile">
+            <span class="label">The delay costs you</span>
+            <span class="value" id="tCarry">&mdash;</span>
+            <span class="sub" id="tCarrySub">&nbsp;</span>
+          </div>
+          <div class="tile">
+            <span class="label">It costs the buyer</span>
+            <span class="value" id="tBuyer">&mdash;</span>
+            <span class="sub" id="tBuyerSub">&nbsp;</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Your actual leverage</h2></div>
+        <div class="stack">
+          <div class="verdict" id="leverageVerdict">
+            <p id="leverageHeadline">&mdash;</p>
+            <p id="leverageDetail">&nbsp;</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Leverage is seasonal &mdash; the month you invoice decides it</h2></div>
+        <div class="panel-body" style="padding-bottom: 4px;">
+          <p class="panel-note" id="calendarNote">&nbsp;</p>
+        </div>
+        <div class="calendar" id="calendar"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>What to actually do</h2></div>
+        <div class="panel-body">
+          <p class="panel-note">
+            Every option valued as cash in your hand today, discounted at your own cost of
+            capital, so they are directly comparable.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>You receive</th>
+                  <th>On day</th>
+                  <th>Worth today</th>
+                  <th>vs waiting</th>
+                </tr>
+              </thead>
+              <tbody id="optionRows"></tbody>
+            </table>
+          </div>
+          <div style="margin-top: 14px;">
+            <div class="verdict" id="discountVerdict"><p id="discountHeadline">&mdash;</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Interest, month by month</h2></div>
+        <div class="scroll tall">
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Opening</th>
+                <th>Interest</th>
+                <th>Closing</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>The letter to send</h2>
+          <span><button type="button" class="copy" id="copyBtn">Copy</button><span class="copy-status" id="copyStatus"></span></span>
+        </div>
+        <div class="panel-body">
+          <pre class="letter" id="letter">&mdash;</pre>
+        </div>
+      </section>
+
+      <div class="colophon">
+        <p>
+          <strong>Rules applied.</strong> MSMED Act 2006 s.2(n): only a micro or small enterprise
+          that has filed a Udyam memorandum is a "supplier". s.15: payment falls due on the agreed
+          date, which may not exceed 45 days from acceptance; with no written agreement, 15 days.
+          s.16: compound interest with monthly rests at three times the RBI bank rate from the
+          appointed day. Classification follows notification S.O. 1364(E) of 21 March 2025.
+          s.43B(h) of the Income Tax Act denies the buyer a deduction until the year of actual
+          payment, and reaches micro and small enterprises only &mdash; not medium, and not traders.
+        </p>
+        <p>
+          <strong>Conventions and limits.</strong> Whole 30-day months compound and the trailing
+          part-month accrues simple, pro-rated over 30 days; the statute does not prescribe a
+          day-count, so reconcile against your auditor's basis. The bank rate is treated as
+          constant, whereas s.16 strictly applies the rate notified from time to time. Options are
+          compared on present value and assume the buyer actually pays on the date you enter. This
+          is a computation from the figures you supply, not legal or tax advice.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- src/msmed.js ---------- */
+// The MSMED Act 2006, as it actually applies to a delayed invoice.
+//
+// Verified 2026-08:
+//  - Classification: notification S.O. 1364(E) of 21 March 2025, effective
+//    1 April 2025. Investment limits raised 2.5x, turnover limits doubled.
+//  - s.2(n): a "supplier" is a MICRO or SMALL enterprise that has filed a
+//    memorandum (Udyam). Medium enterprises get no delayed-payment protection.
+//  - s.15: payment is due on the agreed date, which may not exceed 45 days from
+//    acceptance. With no written agreement the period is 15 days.
+//  - s.16: on default the buyer owes compound interest with MONTHLY RESTS at
+//    three times the bank rate notified by the RBI, from the appointed day.
+//  - RBI Bank Rate (and MSF) 5.50% as of the August 2026 policy.
+//
+// Pure functions throughout. Dates are handled in UTC so the arithmetic cannot
+// drift with the machine's timezone.
+
+const BANK_RATE_PCT = 5.5; // RBI Bank Rate, August 2026
+const STATUTORY_MULTIPLE = 3; // s.16: "three times the bank rate"
+const MAX_AGREED_DAYS = 45; // s.15 ceiling
+const NO_AGREEMENT_DAYS = 15; // s.15 default
+
+/** s.16 rate: 3 x 5.50% = 16.50% per annum, compounded monthly. */
+function statutoryRatePct(bankRatePct = BANK_RATE_PCT) {
+  return bankRatePct * STATUTORY_MULTIPLE;
+}
+
+// Composite criteria — an enterprise must be within BOTH limits to sit in a tier.
+const TIERS = [
+  { key: 'micro', label: 'Micro', investmentCr: 2.5, turnoverCr: 10 },
+  { key: 'small', label: 'Small', investmentCr: 25, turnoverCr: 100 },
+  { key: 'medium', label: 'Medium', investmentCr: 125, turnoverCr: 500 },
+];
+
+/**
+ * Classify an enterprise. Exceeding EITHER limit pushes it up a tier, which is
+ * why a low-investment, high-turnover trading business can find itself outside
+ * the protection it assumed it had.
+ */
+function classify({ investmentCr = 0, turnoverCr = 0 }) {
+  for (const tier of TIERS) {
+    if (investmentCr <= tier.investmentCr && turnoverCr <= tier.turnoverCr) return tier.key;
+  }
+  return 'large';
+}
+
+/**
+ * Which protections actually apply.
+ *
+ * Three separate gates, and suppliers routinely assume all three are open when
+ * one is shut: the tier must be micro or small, Udyam must be filed, and for
+ * s.43B(h) the supplier must not be a trader.
+ */
+function protections({ category, udyamRegistered = true, isTrader = false }) {
+  const tierCovered = category === 'micro' || category === 'small';
+  const msmedDelayedPayment = tierCovered && udyamRegistered;
+
+  const blockers = [];
+  if (!tierCovered) {
+    blockers.push(
+      category === 'medium'
+        ? 'Medium enterprises are outside the s.2(n) definition of "supplier" — the delayed-payment provisions do not apply.'
+        : 'Only micro and small enterprises are protected.',
+    );
+  }
+  if (!udyamRegistered) {
+    blockers.push('Without a filed Udyam memorandum you are not a "supplier" under s.2(n).');
+  }
+
+  const traderBlocked = msmedDelayedPayment && isTrader;
+  if (traderBlocked) {
+    blockers.push('Traders are outside s.43B(h) — it reaches manufacturers and service providers.');
+  }
+
+  return {
+    msmedDelayedPayment, // s.15 ceiling + s.16 interest
+    section43Bh: msmedDelayedPayment && !isTrader, // buyer's disallowed deduction
+    blockers,
+  };
+}
+
+/* ---------- dates ---------- */
+
+function toDate(value) {
+  if (value instanceof Date) return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
+  const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+function addDays(date, days) {
+  const out = new Date(toDate(date).getTime());
+  out.setUTCDate(out.getUTCDate() + days);
+  return out;
+}
+
+function daysBetween(from, to) {
+  return Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86400000);
+}
+
+function isoDate(date) {
+  return toDate(date).toISOString().slice(0, 10);
+}
+
+/**
+ * When payment was actually due, and from when interest runs.
+ *
+ * The important behaviour: an agreed period longer than 45 days is not honoured.
+ * s.15 caps it, so "Net 90" on a protected supply is void beyond day 45 and
+ * interest starts on day 46 regardless of what was signed.
+ */
+function appointedDay({
+  acceptanceDate,
+  agreedDays = MAX_AGREED_DAYS,
+  hasWrittenAgreement = true,
+  protectedSupply = true,
+}) {
+  const requested = hasWrittenAgreement ? agreedDays : NO_AGREEMENT_DAYS;
+
+  // Unprotected supplies simply follow the contract.
+  const allowedDays = protectedSupply ? Math.min(requested, MAX_AGREED_DAYS) : requested;
+  const cappedBy = protectedSupply && requested > MAX_AGREED_DAYS ? MAX_AGREED_DAYS : null;
+
+  const dueDate = addDays(acceptanceDate, allowedDays);
+  return {
+    requestedDays: requested,
+    allowedDays,
+    cappedBy,
+    daysVoided: cappedBy == null ? 0 : requested - MAX_AGREED_DAYS,
+    hasWrittenAgreement,
+    dueDate,
+    appointedDate: addDays(dueDate, 1), // interest runs from the day after
+  };
+}
+
+/**
+ * s.16 interest: compound, with monthly rests.
+ *
+ * Convention, stated because the statute does not: whole 30-day months compound,
+ * and the trailing part-month accrues simple at the same monthly rate, pro-rated
+ * over 30 days. Reported explicitly so the figure can be reconciled against a
+ * lender's or auditor's own basis.
+ */
+function delayedPaymentInterest({
+  principal,
+  daysOverdue,
+  bankRatePct = BANK_RATE_PCT,
+}) {
+  const annualRatePct = statutoryRatePct(bankRatePct);
+  const monthlyRate = annualRatePct / 100 / 12;
+
+  if (!(daysOverdue > 0) || !(principal > 0)) {
+    return {
+      annualRatePct,
+      monthlyRate,
+      months: 0,
+      residualDays: 0,
+      factor: 1,
+      interest: 0,
+      totalDue: Math.max(0, principal),
+    };
+  }
+
+  const months = Math.floor(daysOverdue / 30);
+  const residualDays = daysOverdue % 30;
+  const factor = Math.pow(1 + monthlyRate, months) * (1 + (monthlyRate * residualDays) / 30);
+
+  return {
+    annualRatePct,
+    monthlyRate,
+    months,
+    residualDays,
+    factor,
+    interest: principal * (factor - 1),
+    totalDue: principal * factor,
+  };
+}
+
+/** Month-by-month schedule, which is what a demand notice has to show. */
+function interestSchedule({ principal, daysOverdue, bankRatePct = BANK_RATE_PCT }) {
+  const { monthlyRate, months, residualDays } = delayedPaymentInterest({
+    principal,
+    daysOverdue,
+    bankRatePct,
+  });
+  const rows = [];
+  let balance = principal;
+
+  for (let m = 1; m <= months; m++) {
+    const interest = balance * monthlyRate;
+    rows.push({ period: `Month ${m}`, days: 30, opening: balance, interest, closing: balance + interest });
+    balance += interest;
+  }
+  if (residualDays > 0) {
+    const interest = balance * monthlyRate * (residualDays / 30);
+    rows.push({
+      period: `Part month (${residualDays}d)`,
+      days: residualDays,
+      opening: balance,
+      interest,
+      closing: balance + interest,
+    });
+    balance += interest;
+  }
+  return rows;
+}
+
+/** The complete statutory position on one invoice. */
+function statutoryPosition({
+  invoiceAmount,
+  acceptanceDate,
+  agreedDays = MAX_AGREED_DAYS,
+  hasWrittenAgreement = true,
+  asOfDate,
+  investmentCr = 0,
+  turnoverCr = 0,
+  udyamRegistered = true,
+  isTrader = false,
+  bankRatePct = BANK_RATE_PCT,
+}) {
+  const category = classify({ investmentCr, turnoverCr });
+  const cover = protections({ category, udyamRegistered, isTrader });
+
+  const timing = appointedDay({
+    acceptanceDate,
+    agreedDays,
+    hasWrittenAgreement,
+    protectedSupply: cover.msmedDelayedPayment,
+  });
+
+  const daysOutstanding = daysBetween(acceptanceDate, asOfDate);
+  const daysOverdue = Math.max(0, daysBetween(timing.dueDate, asOfDate));
+
+  const interest = cover.msmedDelayedPayment
+    ? delayedPaymentInterest({ principal: invoiceAmount, daysOverdue, bankRatePct })
+    : delayedPaymentInterest({ principal: invoiceAmount, daysOverdue: 0, bankRatePct });
+
+  return {
+    category,
+    protections: cover,
+    timing,
+    daysOutstanding,
+    daysOverdue,
+    isOverdue: daysOverdue > 0,
+    interest,
+    schedule: cover.msmedDelayedPayment
+      ? interestSchedule({ principal: invoiceAmount, daysOverdue, bankRatePct })
+      : [],
+    invoiceAmount,
+    totalClaimable: invoiceAmount + interest.interest,
+  };
+}
+
+/* ---------- src/leverage.js ---------- */
+// What the delay costs each side, and which option the supplier should take.
+//
+// The asymmetry this module exists to expose: a buyer stalling on a micro or
+// small supplier is not getting free credit. Under s.43B(h) of the Income Tax
+// Act the deduction is disallowed until the year of actual payment, so the
+// stall pulls a large tax payment forward. That is the supplier's leverage, and
+// almost none of them know they hold it.
+
+
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** Effective corporate rate under s.115BAA: 22% + 10% surcharge + 4% cess. */
+const DEFAULT_BUYER_TAX_RATE_PCT = 25.168;
+
+/** Indian FY ends 31 March. Returns the 31 March that closes the year `date` falls in. */
+function fiscalYearEnd(date) {
+  const d = toDate(date);
+  const year = d.getUTCFullYear();
+  const month = d.getUTCMonth(); // 0-based; April is 3
+  return new Date(Date.UTC(month >= 3 ? year + 1 : year, 2, 31));
+}
+
+/**
+ * The buyer's exposure under s.43B(h).
+ *
+ * It only bites when the invoice is BOTH past the s.15 limit AND still unpaid
+ * when the financial year closes. Paying late but before 31 March costs the
+ * buyer nothing here — a distinction most summaries of the section skip, and
+ * one that changes when the supplier's leverage is real.
+ */
+function section43BhExposure({
+  invoiceAmount,
+  invoiceDate,
+  dueDate,
+  expectedPaymentDate,
+  buyerTaxRatePct = DEFAULT_BUYER_TAX_RATE_PCT,
+  applies = true,
+}) {
+  const yearEnd = fiscalYearEnd(invoiceDate);
+  const paidBeyondLimit = daysBetween(dueDate, expectedPaymentDate) > 0;
+  const unpaidAtYearEnd = daysBetween(yearEnd, expectedPaymentDate) > 0;
+  const disallowed = applies && paidBeyondLimit && unpaidAtYearEnd;
+
+  const taxPulledForward = disallowed ? invoiceAmount * (buyerTaxRatePct / 100) : 0;
+
+  // The buyer does get the deduction back, in the year it actually pays. The
+  // real cost is carrying that tax in the meantime.
+  const deductionRecoveredOn = disallowed ? fiscalYearEnd(expectedPaymentDate) : null;
+  const carryDays = disallowed ? daysBetween(yearEnd, deductionRecoveredOn) : 0;
+
+  return {
+    applies,
+    disallowed,
+    paidBeyondLimit,
+    unpaidAtYearEnd,
+    yearEnd,
+    yearEndIso: isoDate(yearEnd),
+    disallowedAmount: disallowed ? invoiceAmount : 0,
+    buyerTaxRatePct,
+    taxPulledForward,
+    deductionRecoveredOn,
+    carryDays,
+    reason: !applies
+      ? 's.43B(h) does not reach this supply'
+      : disallowed
+        ? 'Unpaid past the s.15 limit at year end — deduction deferred to the year of payment'
+        : paidBeyondLimit
+          ? 'Late, but settled before 31 March — the deduction still lands in the same year'
+          : 'Within the s.15 limit — no disallowance',
+  };
+}
+
+/**
+ * Statutory leverage is seasonal, and this is the part nobody mentions.
+ *
+ * Because s.43B(h) only bites on amounts still unpaid when the year closes, an
+ * invoice raised in April needs the buyer to be roughly twelve months late
+ * before the deduction is disallowed. The same invoice raised in February needs
+ * the buyer to be about two months late. Identical goods, identical terms,
+ * wildly different bargaining position — decided entirely by the calendar.
+ *
+ * Returns one row per month of the financial year, holding the delay constant.
+ */
+function leverageCalendar({
+  invoiceAmount,
+  agreedDays = MAX_AGREED_DAYS,
+  hasWrittenAgreement = true,
+  delayDaysAfterDue = 60,
+  buyerTaxRatePct = DEFAULT_BUYER_TAX_RATE_PCT,
+  applies = true,
+  fyStartYear = 2026,
+}) {
+  const allowedDays = hasWrittenAgreement
+    ? Math.min(agreedDays, MAX_AGREED_DAYS)
+    : NO_AGREEMENT_DAYS;
+
+  const rows = [];
+  for (let i = 0; i < 12; i++) {
+    const monthIndex = (3 + i) % 12; // the FY opens in April
+    const year = monthIndex >= 3 ? fyStartYear : fyStartYear + 1;
+    const invoiceDate = new Date(Date.UTC(year, monthIndex, 15));
+    const dueDate = addDays(invoiceDate, allowedDays);
+    const expectedPaymentDate = addDays(dueDate, delayDaysAfterDue);
+
+    const exposure = section43BhExposure({
+      invoiceAmount,
+      invoiceDate,
+      dueDate,
+      expectedPaymentDate,
+      buyerTaxRatePct,
+      applies,
+    });
+
+    rows.push({
+      monthIndex,
+      month: MONTH_NAMES[monthIndex],
+      invoiceDate,
+      dueDate,
+      expectedPaymentDate,
+      hasLeverage: exposure.disallowed,
+      taxPulledForward: exposure.taxPulledForward,
+      // How late the buyer must be, from the due date, before 43B(h) engages.
+      daysLateToTrigger: Math.max(0, daysBetween(dueDate, fiscalYearEnd(invoiceDate)) + 1),
+    });
+  }
+  return rows;
+}
+
+/** What tying up the money costs the supplier, at its own cost of capital. */
+function carryCost({ invoiceAmount, days, costOfCapitalPct, dayCount = 365 }) {
+  return invoiceAmount * (costOfCapitalPct / 100) * (days / dayCount);
+}
+
+/**
+ * The annualised cost of granting an early-payment discount.
+ *
+ * "2% off to be paid 50 days sooner" reads as a rounding error and prices at
+ * roughly 15% a year. Suppliers routinely hand over more than their overdraft
+ * would have cost them.
+ */
+function annualisedDiscountCostPct({ discountPct, normalDays, discountDays, dayCount = 365 }) {
+  const d = discountPct / 100;
+  const daysEarly = normalDays - discountDays;
+  if (!(daysEarly > 0) || !(d > 0) || d >= 1) return null;
+  return (d / (1 - d)) * (dayCount / daysEarly) * 100;
+}
+
+/** The largest discount worth granting, given what money actually costs you. */
+function breakEvenDiscountPct({ costOfCapitalPct, normalDays, discountDays, dayCount = 365 }) {
+  const daysEarly = normalDays - discountDays;
+  if (!(daysEarly > 0)) return null;
+  const x = (costOfCapitalPct / 100) * (daysEarly / dayCount);
+  return (x / (1 + x)) * 100;
+}
+
+/** Present value of a receipt `days` away, at the supplier's cost of capital. */
+function npvAt(amount, days, costOfCapitalPct, dayCount = 365) {
+  return amount / Math.pow(1 + costOfCapitalPct / 100, days / dayCount);
+}
+
+/**
+ * Rank the four things a supplier can actually do, on present value today.
+ * Every option is measured from the same acceptance date so they are comparable.
+ */
+function rankOptions({
+  invoiceAmount,
+  acceptanceDate,
+  expectedPaymentDate,
+  dueDate,
+  statutoryInterest,
+  costOfCapitalPct,
+  discountPct,
+  discountDays,
+  factoringRatePct,
+  factoringDays = 2,
+  canEnforce,
+}) {
+  const waitDays = daysBetween(acceptanceDate, expectedPaymentDate);
+  const options = [];
+
+  options.push({
+    key: 'wait',
+    label: 'Accept the terms and wait',
+    receives: invoiceAmount,
+    onDay: waitDays,
+    npv: npvAt(invoiceAmount, waitDays, costOfCapitalPct),
+    note: `Paid on ${isoDate(expectedPaymentDate)}.`,
+  });
+
+  if (discountPct > 0 && discountDays >= 0 && discountDays < waitDays) {
+    const receives = invoiceAmount * (1 - discountPct / 100);
+    options.push({
+      key: 'discount',
+      label: `Grant ${discountPct}% to be paid on day ${discountDays}`,
+      receives,
+      onDay: discountDays,
+      npv: npvAt(receives, discountDays, costOfCapitalPct),
+      note: `Costs ${(annualisedDiscountCostPct({ discountPct, normalDays: waitDays, discountDays }) ?? 0).toFixed(1)}% annualised.`,
+    });
+  }
+
+  if (factoringRatePct > 0) {
+    const fee = invoiceAmount * (factoringRatePct / 100) * ((waitDays - factoringDays) / 365);
+    const receives = invoiceAmount - fee;
+    options.push({
+      key: 'factor',
+      label: `Discount the invoice on TReDS at ${factoringRatePct}%`,
+      receives,
+      onDay: factoringDays,
+      npv: npvAt(receives, factoringDays, costOfCapitalPct),
+      note: `Fee of ${Math.round(fee).toLocaleString('en-IN')} for ${waitDays - factoringDays} days.`,
+    });
+  }
+
+  if (canEnforce && statutoryInterest > 0) {
+    const receives = invoiceAmount + statutoryInterest;
+    options.push({
+      key: 'enforce',
+      label: 'Invoice the s.16 interest and hold the line',
+      receives,
+      onDay: waitDays,
+      npv: npvAt(receives, waitDays, costOfCapitalPct),
+      note: 'Assumes the buyer settles principal and interest on the same date.',
+    });
+  }
+
+  const ranked = options.slice().sort((a, b) => b.npv - a.npv);
+  const best = ranked[0];
+  const baseline = options.find((o) => o.key === 'wait');
+  for (const o of ranked) o.gainVsWaiting = o.npv - baseline.npv;
+
+  return { ranked, best, baseline };
+}
+
+/** One call producing the full picture for a single invoice. */
+function assess(input) {
+  const {
+    invoiceAmount,
+    acceptanceDate,
+    asOfDate,
+    expectedPaymentDate,
+    costOfCapitalPct = 14,
+    discountPct = 2,
+    discountDays = 10,
+    factoringRatePct = 9,
+    buyerTaxRatePct = DEFAULT_BUYER_TAX_RATE_PCT,
+    bankRatePct = BANK_RATE_PCT,
+  } = input;
+
+  const position = statutoryPosition({ ...input, bankRatePct });
+
+  const exposure = section43BhExposure({
+    invoiceAmount,
+    invoiceDate: acceptanceDate,
+    dueDate: position.timing.dueDate,
+    expectedPaymentDate,
+    buyerTaxRatePct,
+    applies: position.protections.section43Bh,
+  });
+
+  const waitDays = daysBetween(acceptanceDate, expectedPaymentDate);
+  const supplierCarry = carryCost({ invoiceAmount, days: waitDays, costOfCapitalPct });
+
+  const options = rankOptions({
+    invoiceAmount,
+    acceptanceDate,
+    expectedPaymentDate,
+    dueDate: position.timing.dueDate,
+    statutoryInterest: position.interest.interest,
+    costOfCapitalPct,
+    discountPct,
+    discountDays,
+    factoringRatePct,
+    canEnforce: position.protections.msmedDelayedPayment,
+  });
+
+  const breakEven = breakEvenDiscountPct({
+    costOfCapitalPct,
+    normalDays: waitDays,
+    discountDays,
+  });
+  const offeredCost = annualisedDiscountCostPct({
+    discountPct,
+    normalDays: waitDays,
+    discountDays,
+  });
+
+  // Hold this buyer's actual lateness constant and sweep it across the year, to
+  // show how much of the supplier's position is just the calendar.
+  const acceptance = toDate(acceptanceDate);
+  const calendar = leverageCalendar({
+    invoiceAmount,
+    agreedDays: input.agreedDays,
+    hasWrittenAgreement: input.hasWrittenAgreement ?? true,
+    delayDaysAfterDue: Math.max(0, daysBetween(position.timing.dueDate, expectedPaymentDate)),
+    buyerTaxRatePct,
+    applies: position.protections.section43Bh,
+    fyStartYear: acceptance.getUTCMonth() >= 3 ? acceptance.getUTCFullYear() : acceptance.getUTCFullYear() - 1,
+  });
+
+  return {
+    input,
+    position,
+    exposure,
+    calendar,
+    waitDays,
+    supplierCarry,
+    options,
+    discount: {
+      offeredPct: discountPct,
+      offeredAnnualisedPct: offeredCost,
+      breakEvenPct: breakEven,
+      worthGranting: offeredCost != null && breakEven != null && discountPct <= breakEven,
+    },
+    // The single sentence that changes the negotiation.
+    leverageRatio:
+      supplierCarry > 0 ? exposure.taxPulledForward / supplierCarry : null,
+  };
+}
+
+/* ---------- src/notice.js ---------- */
+// Drafts the letter the supplier has to send but usually doesn't.
+//
+// This is a template that states a computed position, not legal advice, and it
+// says so in the output. The value is that it puts the statutory basis and the
+// arithmetic in front of the buyer's finance team in the form they respond to.
+
+
+
+const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function draftDemand({
+  assessment,
+  supplierName = '[Your business name]',
+  buyerName = '[Buyer name]',
+  invoiceNumber = '[Invoice number]',
+  udyamNumber = '[Your Udyam registration number]',
+}) {
+  const { position, exposure } = assessment;
+  const { timing, interest } = position;
+
+  if (!position.protections.msmedDelayedPayment) {
+    return [
+      'No statutory demand is available on these facts.',
+      '',
+      ...position.protections.blockers.map((b) => `- ${b}`),
+      '',
+      'A commercial follow-up is still worth sending, but it cannot rely on',
+      'sections 15 and 16 of the MSMED Act.',
+    ].join('\n');
+  }
+
+  const lines = [
+    `Subject: Invoice ${invoiceNumber} — overdue payment and interest under section 16, MSMED Act 2006`,
+    '',
+    `Dear ${buyerName},`,
+    '',
+    `We refer to invoice ${invoiceNumber} for ${inr(position.invoiceAmount)}, in respect of goods or`,
+    `services accepted on ${isoDate(assessment.input.acceptanceDate)}.`,
+    '',
+    `${supplierName} is registered as a ${position.category} enterprise under the MSMED Act 2006`,
+    `(Udyam ${udyamNumber}) and is therefore a "supplier" within the meaning of section 2(n).`,
+    '',
+  ];
+
+  if (timing.cappedBy) {
+    lines.push(
+      `The payment period recorded between us is ${timing.requestedDays} days. Under section 15 of the Act,`,
+      `no agreement may require payment later than ${timing.allowedDays} days from acceptance, and the`,
+      `agreement is void to the extent of the additional ${timing.daysVoided} days.`,
+      '',
+    );
+  }
+
+  lines.push(
+    `Payment accordingly fell due on ${isoDate(timing.dueDate)}. The amount has now been`,
+    `outstanding for ${position.daysOverdue} days beyond that date.`,
+    '',
+    `Section 16 provides for compound interest, with monthly rests, at three times the bank`,
+    `rate notified by the Reserve Bank of India. At the current bank rate that is`,
+    `${interest.annualRatePct.toFixed(2)}% per annum, giving interest of ${inr(interest.interest)}`,
+    `and a total presently due of ${inr(position.totalClaimable)}.`,
+    '',
+  );
+
+  if (exposure.disallowed) {
+    lines.push(
+      `We would also note, without prejudice, that under section 43B(h) of the Income Tax Act`,
+      `1961 a sum payable to a micro or small enterprise beyond the section 15 period is`,
+      `deductible only in the year of actual payment. On the present facts approximately`,
+      `${inr(exposure.disallowedAmount)} would fall to be disallowed in your accounts for the year`,
+      `ending ${exposure.yearEndIso}.`,
+      '',
+    );
+  }
+
+  lines.push(
+    `We would be grateful for settlement of ${inr(position.totalClaimable)} within 15 days of this`,
+    `letter. We would much rather resolve this directly than refer the matter to the Micro and`,
+    `Small Enterprises Facilitation Council through the MSME Samadhaan portal.`,
+    '',
+    'Yours faithfully,',
+    supplierName,
+    '',
+    '---',
+    'Draft template generated from the figures you entered. Have it reviewed before',
+    'sending, and confirm the acceptance date and bank rate against your own records.',
+  );
+
+  return lines.join('\n');
+}
+
+/* ---------- presentation ---------- */
+
+const el = (id) => document.getElementById(id);
+const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function short(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
+  if (abs >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L';
+  return rupees(n);
+}
+
+function cell(text, isNum) {
+  const td = document.createElement('td');
+  if (isNum) td.className = 'num';
+  td.textContent = text;
+  return td;
+}
+
+function row(tbody, cells, cls) {
+  const tr = document.createElement('tr');
+  if (cls) tr.className = cls;
+  cells.forEach(([text, isNum]) => tr.appendChild(cell(text, isNum)));
+  tbody.appendChild(tr);
+  return tr;
+}
+
+function setVerdict(node, tone) {
+  node.className = 'verdict' + (tone ? ' is-' + tone : '');
+}
+
+/* ---------- the clock ---------- */
+
+function drawClock(position) {
+  const W = 720, H = 150;
+  const padL = 16, padR = 16, trackY = 62, trackH = 26;
+
+  const { timing, daysOutstanding, daysOverdue } = position;
+  const span = Math.max(timing.requestedDays, daysOutstanding, timing.allowedDays, 1) * 1.06;
+  const x = (d) => padL + (d / span) * (W - padL - padR);
+
+  const withinEnd = Math.min(daysOutstanding, timing.allowedDays);
+  const parts = [];
+
+  // Base track
+  parts.push(`<rect x="${padL}" y="${trackY}" width="${W - padL - padR}" height="${trackH}" fill="var(--surface-sunk)" stroke="var(--rule)" />`);
+
+  // Inside the statutory period
+  parts.push(`<rect x="${padL}" y="${trackY}" width="${(x(withinEnd) - padL).toFixed(1)}" height="${trackH}" fill="var(--accent)" opacity="0.85" />`);
+
+  // Overdue
+  if (daysOverdue > 0) {
+    parts.push(`<rect x="${x(timing.allowedDays).toFixed(1)}" y="${trackY}" width="${(x(daysOutstanding) - x(timing.allowedDays)).toFixed(1)}" height="${trackH}" fill="var(--alarm)" />`);
+  }
+
+  // The part of the agreed term the Act strikes out
+  if (timing.daysVoided > 0) {
+    const x1 = x(timing.allowedDays), x2 = x(timing.requestedDays);
+    parts.push(`<rect x="${x1.toFixed(1)}" y="${trackY - 16}" width="${(x2 - x1).toFixed(1)}" height="12" fill="none" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="3 3" />`);
+    parts.push(`<text x="${((x1 + x2) / 2).toFixed(1)}" y="${trackY - 21}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">${timing.daysVoided}d void under s.15</text>`);
+  }
+
+  const marker = (day, label, colour, above) => {
+    const px = x(day);
+    const y1 = above ? trackY - 4 : trackY + trackH + 4;
+    const y2 = above ? trackY - 30 : trackY + trackH + 26;
+    return `<line x1="${px.toFixed(1)}" y1="${y1}" x2="${px.toFixed(1)}" y2="${y2}" stroke="${colour}" stroke-width="1.5" />` +
+      `<text x="${px.toFixed(1)}" y="${above ? y2 - 5 : y2 + 12}" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="${colour}">${label}</text>`;
+  };
+
+  parts.push(marker(timing.allowedDays, `Due · day ${timing.allowedDays}`, 'var(--accent)', false));
+  parts.push(marker(daysOutstanding, `Today · day ${daysOutstanding}`, daysOverdue > 0 ? 'var(--alarm)' : 'var(--good)', true));
+
+  parts.push(`<text x="${padL}" y="${trackY + trackH + 18}" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">Accepted</text>`);
+
+  el('clock').innerHTML =
+    `<svg class="clock" viewBox="0 0 ${W} ${H}" role="img" aria-label="Timeline from acceptance through the statutory due date to today, with the overdue period marked">${parts.join('')}</svg>`;
+}
+
+/* ---------- inputs ---------- */
+
+const num = (id) => {
+  const v = parseFloat(el(id).value);
+  return Number.isFinite(v) ? v : 0;
+};
+
+function readInput() {
+  return {
+    invoiceAmount: num('invoiceAmount'),
+    acceptanceDate: el('acceptanceDate').value,
+    agreedDays: num('agreedDays'),
+    asOfDate: el('asOfDate').value,
+    expectedPaymentDate: el('expectedPaymentDate').value,
+    investmentCr: num('investmentCr'),
+    turnoverCr: num('turnoverCr'),
+    udyamRegistered: el('udyamRegistered').checked,
+    hasWrittenAgreement: el('hasWrittenAgreement').checked,
+    isTrader: el('isTrader').checked,
+    costOfCapitalPct: num('costOfCapitalPct'),
+    factoringRatePct: num('factoringRatePct'),
+    discountPct: num('discountPct'),
+    discountDays: num('discountDays'),
+    buyerTaxRatePct: num('buyerTaxRatePct'),
+    bankRatePct: num('bankRatePct'),
+  };
+}
+
+function validate(input) {
+  if (!input.acceptanceDate || !input.asOfDate || !input.expectedPaymentDate) {
+    return 'Fill in all three dates to see the position.';
+  }
+  if (daysBetween(input.acceptanceDate, input.asOfDate) < 0) {
+    return 'Today cannot fall before the goods were accepted. Check the acceptance date.';
+  }
+  if (daysBetween(input.acceptanceDate, input.expectedPaymentDate) < 0) {
+    return 'The expected payment date falls before the goods were accepted.';
+  }
+  if (!(input.invoiceAmount > 0)) return 'Enter the invoice amount.';
+  return null;
+}
+
+/* ---------- render ---------- */
+
+let currentLetter = '';
+
+function render() {
+  const input = readInput();
+
+  const problem = validate(input);
+  el('errorBox').innerHTML = problem ? `<div class="error">${problem}</div>` : '';
+  if (problem) return;
+
+  const a = assess(input);
+  const p = a.position;
+
+  /* clock + headline */
+  drawClock(p);
+  el('fDays').textContent = p.daysOverdue;
+  el('fInterest').textContent = rupees(p.interest.interest);
+  el('fTotal').textContent = short(p.totalClaimable);
+
+  el('tierPill').textContent = p.category + ' enterprise';
+  el('tierPill').className = 'pill ' + (p.protections.msmedDelayedPayment ? 'good' : 'alarm');
+
+  el('tRate').textContent = p.interest.annualRatePct.toFixed(2) + '%';
+  el('tRateSub').textContent = p.protections.msmedDelayedPayment
+    ? '3 × bank rate, compounded monthly'
+    : 'not available to you';
+
+  el('tDue').textContent = isoDate(p.timing.dueDate);
+  el('tDueSub').textContent = p.timing.daysVoided > 0
+    ? `day ${p.timing.allowedDays}, not day ${p.timing.requestedDays}`
+    : `day ${p.timing.allowedDays} as agreed`;
+
+  el('tCarry').textContent = rupees(a.supplierCarry);
+  el('tCarrySub').textContent = `${a.waitDays} days at ${input.costOfCapitalPct}%`;
+
+  el('tBuyer').textContent = rupees(a.exposure.taxPulledForward);
+  el('tBuyerSub').textContent = a.exposure.disallowed ? 'tax pulled forward' : 'no disallowance';
+
+  /* leverage */
+  if (!p.protections.msmedDelayedPayment) {
+    setVerdict(el('leverageVerdict'), 'alarm');
+    el('leverageHeadline').innerHTML =
+      'You have <span class="big">no statutory position</span> on this invoice.';
+    el('leverageDetail').textContent = p.protections.blockers.join(' ');
+  } else if (a.exposure.disallowed) {
+    setVerdict(el('leverageVerdict'), 'good');
+    el('leverageHeadline').innerHTML =
+      `Stalling costs your buyer <span class="big">${rupees(a.exposure.taxPulledForward)}</span> in tax ` +
+      `pulled forward, against <span class="big">${rupees(a.supplierCarry)}</span> that the wait costs you — ` +
+      `<span class="big">${a.leverageRatio.toFixed(1)}×</span> more painful for them than for you.`;
+    el('leverageDetail').textContent =
+      `The invoice is still unpaid when their year closes on ${a.exposure.yearEndIso}, so under s.43B(h) ` +
+      `${rupees(a.exposure.disallowedAmount)} is disallowed and the deduction only returns in the year ` +
+      `they actually pay. Say this out loud to their finance team, not to procurement.`;
+  } else {
+    setVerdict(el('leverageVerdict'), 'warn');
+    const best = a.calendar.filter((r) => r.hasLeverage);
+    el('leverageHeadline').innerHTML =
+      `You can invoice <span class="big">${rupees(p.interest.interest)}</span> of s.16 interest, but you hold ` +
+      `<span class="big">no s.43B(h) leverage</span> — ${a.exposure.reason.toLowerCase()}.`;
+    el('leverageDetail').textContent = best.length
+      ? `This is a matter of timing, not of terms. The same invoice for the same amount, raised in ` +
+        `${best[0].month} instead, would put ${rupees(best[0].taxPulledForward)} of the buyer's deduction ` +
+        `at risk on the same lateness. See the calendar below.`
+      : `Even a substantial delay would not push this past their year end.`;
+  }
+
+  /* calendar */
+  const cal = el('calendar');
+  cal.innerHTML = '';
+  for (const r of a.calendar) {
+    const div = document.createElement('div');
+    div.className = 'month' + (r.hasLeverage ? ' has-leverage' : '');
+    const m = document.createElement('span'); m.className = 'm'; m.textContent = r.month.slice(0, 3);
+    const d = document.createElement('div'); d.className = 'd';
+    d.textContent = r.hasLeverage ? 'leverage' : String(r.daysLateToTrigger) + 'd';
+    const t = document.createElement('span'); t.className = 't';
+    t.textContent = r.hasLeverage ? 'from day one late' : 'late before it bites';
+    div.appendChild(m); div.appendChild(d); div.appendChild(t);
+    cal.appendChild(div);
+  }
+  const withLeverage = a.calendar.filter((r) => r.hasLeverage).length;
+  el('calendarNote').textContent =
+    `Holding this buyer's lateness constant and moving only the invoice month: ` +
+    `${withLeverage} of 12 months put the buyer's tax deduction at risk. Because s.43B(h) tests what is ` +
+    `unpaid at 31 March, an invoice raised early in the financial year needs the buyer to be far later ` +
+    `before it bites than the identical invoice raised in the final quarter.`;
+
+  /* options */
+  const oBody = el('optionRows');
+  oBody.innerHTML = '';
+  for (const o of a.options.ranked) {
+    row(oBody, [
+      [o.label, false],
+      [short(o.receives), true],
+      [String(o.onDay), true],
+      [short(o.npv), true],
+      [(o.gainVsWaiting > 0 ? '+' : '') + short(o.gainVsWaiting), true],
+    ], o === a.options.best ? 'pick' : '');
+  }
+
+  const d = a.discount;
+  if (d.offeredAnnualisedPct == null || d.breakEvenPct == null) {
+    setVerdict(el('discountVerdict'), 'warn');
+    el('discountHeadline').textContent =
+      'Enter a discount and an earlier payment day to price what they are asking for.';
+  } else if (d.worthGranting) {
+    setVerdict(el('discountVerdict'), 'good');
+    el('discountHeadline').innerHTML =
+      `Their ${d.offeredPct}% for payment on day ${input.discountDays} prices at ` +
+      `<span class="big">${d.offeredAnnualisedPct.toFixed(1)}%</span> a year. Money costs you ` +
+      `${input.costOfCapitalPct}%, so you could go as high as ` +
+      `<span class="big">${d.breakEvenPct.toFixed(2)}%</span> before it stops being worth it.`;
+  } else {
+    setVerdict(el('discountVerdict'), 'alarm');
+    el('discountHeadline').innerHTML =
+      `Refuse. Their ${d.offeredPct}% for payment on day ${input.discountDays} prices at ` +
+      `<span class="big">${d.offeredAnnualisedPct.toFixed(1)}%</span> a year — dearer than your own ` +
+      `${input.costOfCapitalPct}% funding. Counter at <span class="big">${d.breakEvenPct.toFixed(2)}%</span>.`;
+  }
+
+  /* schedule */
+  const sBody = el('scheduleRows');
+  sBody.innerHTML = '';
+  if (!p.schedule.length) {
+    row(sBody, [['No statutory interest accrues on this invoice.', false], ['—', true], ['—', true], ['—', true]]);
+  } else {
+    for (const r of p.schedule) {
+      row(sBody, [[r.period, false], [rupees(r.opening), true], [rupees(r.interest), true], [rupees(r.closing), true]]);
+    }
+  }
+
+  /* letter */
+  currentLetter = draftDemand({ assessment: a });
+  el('letter').textContent = currentLetter;
+  el('copyStatus').textContent = '';
+}
+
+el('copyBtn').addEventListener('click', async () => {
+  const status = el('copyStatus');
+  try {
+    await navigator.clipboard.writeText(currentLetter);
+    status.textContent = 'Copied.';
+  } catch {
+    status.textContent = 'Copy blocked here — select the text and copy it.';
+  }
+});
+
+el('controls').addEventListener('input', render);
+el('controls').addEventListener('change', render);
+render();
+</script>

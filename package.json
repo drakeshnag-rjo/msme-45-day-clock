@@ -1,0 +1,11 @@
+{
+  "name": "msme-45-day-clock",
+  "version": "1.0.0",
+  "description": "What a large buyer's payment terms actually cost an Indian MSME, and the statutory leverage the supplier already holds.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node build.js"
+  }
+}

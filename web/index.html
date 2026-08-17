@@ -1,0 +1,864 @@
+<title>The 45-Day Clock</title>
+
+<style>
+  :root {
+    --ground: #eceef2;
+    --surface: #ffffff;
+    --surface-sunk: #f4f6f9;
+    --rule: #d5dae2;
+    --rule-strong: #b3bcc9;
+
+    --ink: #161a22;
+    --ink-soft: #59616f;
+    --ink-faint: #838d9c;
+
+    --accent: #33438c;
+    --accent-quiet: #e0e5f5;
+
+    --alarm: #c42b1c;
+    --alarm-quiet: #fae3e0;
+
+    --warn: #8a5c0a;
+    --warn-quiet: #f7ecd6;
+
+    --good: #1f6f4a;
+    --good-quiet: #dcece3;
+
+    --shadow: 0 1px 2px rgba(22, 26, 34, .06), 0 10px 26px -14px rgba(22, 26, 34, .22);
+
+    --display: "Trebuchet MS", "Lucida Grande", "Lucida Sans Unicode", sans-serif;
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0f1116;
+      --surface: #181c25;
+      --surface-sunk: #13161d;
+      --rule: #2a3140;
+      --rule-strong: #3d4657;
+
+      --ink: #e6e9f0;
+      --ink-soft: #9aa3b4;
+      --ink-faint: #737d90;
+
+      --accent: #8f9ee8;
+      --accent-quiet: #1b2140;
+
+      --alarm: #ff8571;
+      --alarm-quiet: #3d1a16;
+
+      --warn: #dda63f;
+      --warn-quiet: #382a10;
+
+      --good: #55c58e;
+      --good-quiet: #113224;
+
+      --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 26px -14px rgba(0, 0, 0, .7);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0f1116;
+    --surface: #181c25;
+    --surface-sunk: #13161d;
+    --rule: #2a3140;
+    --rule-strong: #3d4657;
+
+    --ink: #e6e9f0;
+    --ink-soft: #9aa3b4;
+    --ink-faint: #737d90;
+
+    --accent: #8f9ee8;
+    --accent-quiet: #1b2140;
+
+    --alarm: #ff8571;
+    --alarm-quiet: #3d1a16;
+
+    --warn: #dda63f;
+    --warn-quiet: #382a10;
+
+    --good: #55c58e;
+    --good-quiet: #113224;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 26px -14px rgba(0, 0, 0, .7);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 30px 20px 80px; }
+
+  /* ---- masthead ---- */
+  .masthead {
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 18px;
+    margin-bottom: 26px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--alarm);
+    margin: 0 0 8px;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(30px, 4.4vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .standfirst { margin: 12px 0 0; color: var(--ink-soft); max-width: 62ch; }
+
+  /* ---- layout ---- */
+  .columns {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+  }
+  @media (max-width: 940px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    .rail { position: static !important; }
+  }
+
+  .rail { position: sticky; top: 18px; }
+  .statement { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+  /* ---- panels ---- */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface-sunk);
+  }
+
+  .panel-head h2 {
+    font-family: var(--display);
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .panel-body { padding: 18px; }
+  .panel-note { font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; max-width: 66ch; }
+
+  /* ---- form ---- */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fields .wide { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+
+  .field > span {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  input[type="number"], input[type="date"], select {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    padding: 7px 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  input:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .check {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--ink-soft); grid-column: 1 / -1;
+  }
+  .check input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+  details.more { grid-column: 1 / -1; }
+  details.more > summary {
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 6px 0;
+  }
+  details.more[open] > summary { margin-bottom: 8px; }
+
+  /* ---- the clock ---- */
+  .clock-wrap { padding: 18px 18px 6px; }
+  svg.clock { display: block; width: 100%; height: auto; }
+
+  .headline-row {
+    display: flex; flex-wrap: wrap; gap: 8px 28px;
+    padding: 4px 18px 18px;
+  }
+  .figure { display: flex; flex-direction: column; }
+  .figure .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .figure .value {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: clamp(19px, 2.9vw, 27px); font-weight: 600; letter-spacing: -.02em;
+  }
+  .figure.is-alarm .value { color: var(--alarm); }
+  .figure.is-good .value { color: var(--good); }
+
+  /* ---- tiles ---- */
+  .tiles {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px; background: var(--rule); border-top: 1px solid var(--rule);
+  }
+  .tile { background: var(--surface); padding: 13px 18px; }
+  .tile .label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: 3px;
+  }
+  .tile .value {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 18px; font-weight: 600;
+  }
+  .tile .sub { font-size: 12px; color: var(--ink-faint); display: block; margin-top: 2px; }
+
+  /* ---- verdicts ---- */
+  .verdict {
+    display: block; padding: 15px 18px;
+    border-left: 3px solid var(--accent); background: var(--accent-quiet); border-radius: 2px;
+  }
+  .verdict.is-alarm { border-left-color: var(--alarm); background: var(--alarm-quiet); }
+  .verdict.is-warn { border-left-color: var(--warn); background: var(--warn-quiet); }
+  .verdict.is-good { border-left-color: var(--good); background: var(--good-quiet); }
+  .verdict p { margin: 0; font-size: 14px; max-width: 70ch; }
+  .verdict p + p { margin-top: 8px; color: var(--ink-soft); }
+  .verdict .big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+  .pill {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px;
+    border-radius: 2px; border: 1px solid currentColor;
+  }
+  .pill.good { color: var(--good); }
+  .pill.warn { color: var(--warn); }
+  .pill.alarm { color: var(--alarm); }
+
+  .stack { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+
+  /* ---- calendar strip ---- */
+  .calendar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+    gap: 6px; padding: 0 18px 18px;
+  }
+  .month {
+    border: 1px solid var(--rule); border-radius: 2px;
+    padding: 8px 9px; background: var(--surface-sunk);
+  }
+  .month.has-leverage { background: var(--good-quiet); border-color: var(--good); }
+  .month .m {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .month .d {
+    font-family: var(--mono); font-variant-numeric: tabular-nums;
+    font-size: 15px; font-weight: 600;
+  }
+  .month.has-leverage .d { color: var(--good); }
+  .month .t { font-size: 11px; color: var(--ink-faint); }
+
+  /* ---- tables ---- */
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: right; padding: 9px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 200px; }
+  thead th {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--ink-soft); font-weight: 600; background: var(--surface-sunk);
+  }
+  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  tr.pick td { background: var(--good-quiet); }
+  tr.pick td:first-child { box-shadow: inset 3px 0 0 var(--good); font-weight: 600; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .tall { max-height: 320px; overflow: auto; }
+
+  /* ---- letter ---- */
+  pre.letter {
+    margin: 0; padding: 18px;
+    background: var(--surface-sunk);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.65;
+    white-space: pre-wrap; word-wrap: break-word;
+    color: var(--ink);
+    max-height: 460px; overflow: auto;
+  }
+
+  button.copy {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    background: var(--accent); color: var(--surface);
+    border: 0; border-radius: 2px; padding: 7px 12px; cursor: pointer;
+  }
+  :root[data-theme="dark"] button.copy, :root:not([data-theme="light"]) button.copy { color: #0f1116; }
+  .copy-status { font-size: 12px; color: var(--ink-soft); margin-left: 10px; }
+
+  .error {
+    padding: 14px 18px; border-left: 3px solid var(--alarm);
+    background: var(--alarm-quiet); font-size: 14px; border-radius: 2px;
+  }
+
+  .colophon {
+    margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule);
+    font-size: 12.5px; color: var(--ink-faint); max-width: 80ch;
+  }
+  .colophon p { margin: 0 0 8px; }
+  .colophon strong { color: var(--ink-soft); }
+</style>
+
+<div class="wrap">
+  <header class="masthead">
+    <p class="eyebrow">MSMED Act 2006 &middot; s.15, s.16 &middot; s.43B(h) Income Tax Act</p>
+    <h1>The 45-day clock</h1>
+    <p class="standfirst">
+      A large buyer hands you Net 90 and you sign it. If you are a micro or small
+      enterprise, that term is void beyond day 45, interest has been running since
+      day 46, and every day the buyer stalls costs them more than it costs you.
+      This works out exactly how much.
+    </p>
+  </header>
+
+  <div class="columns">
+    <form class="rail" id="controls" autocomplete="off">
+      <section class="panel">
+        <div class="panel-head"><h2>The invoice</h2></div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field wide">
+              <span>Invoice amount (&#8377;)</span>
+              <input type="number" id="invoiceAmount" value="1000000" min="1000" step="10000" />
+            </label>
+            <label class="field">
+              <span>Goods accepted on</span>
+              <input type="date" id="acceptanceDate" value="2026-04-10" />
+            </label>
+            <label class="field">
+              <span>Credit days agreed</span>
+              <input type="number" id="agreedDays" value="90" min="0" max="365" step="1" />
+            </label>
+            <label class="field">
+              <span>Today</span>
+              <input type="date" id="asOfDate" value="2026-08-17" />
+            </label>
+            <label class="field">
+              <span>You expect payment</span>
+              <input type="date" id="expectedPaymentDate" value="2026-11-30" />
+            </label>
+            <label class="field">
+              <span>Your investment (&#8377;cr)</span>
+              <input type="number" id="investmentCr" value="1" min="0" step="0.5" />
+            </label>
+            <label class="field">
+              <span>Your turnover (&#8377;cr)</span>
+              <input type="number" id="turnoverCr" value="6" min="0" step="1" />
+            </label>
+
+            <label class="check">
+              <input type="checkbox" id="udyamRegistered" checked />
+              Udyam registered
+            </label>
+            <label class="check">
+              <input type="checkbox" id="hasWrittenAgreement" checked />
+              Terms are in writing
+            </label>
+            <label class="check">
+              <input type="checkbox" id="isTrader" />
+              We are a trader (not a manufacturer or service provider)
+            </label>
+
+            <details class="more">
+              <summary>Money, discounts &amp; rates</summary>
+              <div class="fields">
+                <label class="field">
+                  <span>Your cost of capital %</span>
+                  <input type="number" id="costOfCapitalPct" value="14" min="0" max="40" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>TReDS / factoring %</span>
+                  <input type="number" id="factoringRatePct" value="9" min="0" max="30" step="0.5" />
+                </label>
+                <label class="field">
+                  <span>Discount they want %</span>
+                  <input type="number" id="discountPct" value="2" min="0" max="20" step="0.25" />
+                </label>
+                <label class="field">
+                  <span>...to pay on day</span>
+                  <input type="number" id="discountDays" value="10" min="0" max="180" step="1" />
+                </label>
+                <label class="field">
+                  <span>Buyer's tax rate %</span>
+                  <input type="number" id="buyerTaxRatePct" value="25.168" min="0" max="50" step="0.1" />
+                </label>
+                <label class="field">
+                  <span>RBI bank rate %</span>
+                  <input type="number" id="bankRatePct" value="5.5" min="0" max="20" step="0.25" />
+                </label>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <div class="statement">
+      <div id="errorBox"></div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Where the clock stands</h2>
+          <span class="pill" id="tierPill">&nbsp;</span>
+        </div>
+        <div class="clock-wrap"><div id="clock"></div></div>
+        <div class="headline-row">
+          <div class="figure is-alarm">
+            <span class="label">Days overdue</span>
+            <span class="value" id="fDays">&mdash;</span>
+          </div>
+          <div class="figure">
+            <span class="label">Interest accrued under s.16</span>
+            <span class="value" id="fInterest">&mdash;</span>
+          </div>
+          <div class="figure">
+            <span class="label">Total you can invoice today</span>
+            <span class="value" id="fTotal">&mdash;</span>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile">
+            <span class="label">Statutory rate</span>
+            <span class="value" id="tRate">&mdash;</span>
+            <span class="sub" id="tRateSub">&nbsp;</span>
+          </div>
+          <div class="tile">
+            <span class="label">Payment was due</span>
+            <span class="value" id="tDue">&mdash;</span>
+            <span class="sub" id="tDueSub">&nbsp;</span>
+          </div>
+          <div class="tile">
+            <span class="label">The delay costs you</span>
+            <span class="value" id="tCarry">&mdash;</span>
+            <span class="sub" id="tCarrySub">&nbsp;</span>
+          </div>
+          <div class="tile">
+            <span class="label">It costs the buyer</span>
+            <span class="value" id="tBuyer">&mdash;</span>
+            <span class="sub" id="tBuyerSub">&nbsp;</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Your actual leverage</h2></div>
+        <div class="stack">
+          <div class="verdict" id="leverageVerdict">
+            <p id="leverageHeadline">&mdash;</p>
+            <p id="leverageDetail">&nbsp;</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Leverage is seasonal &mdash; the month you invoice decides it</h2></div>
+        <div class="panel-body" style="padding-bottom: 4px;">
+          <p class="panel-note" id="calendarNote">&nbsp;</p>
+        </div>
+        <div class="calendar" id="calendar"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>What to actually do</h2></div>
+        <div class="panel-body">
+          <p class="panel-note">
+            Every option valued as cash in your hand today, discounted at your own cost of
+            capital, so they are directly comparable.
+          </p>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Option</th>
+                  <th>You receive</th>
+                  <th>On day</th>
+                  <th>Worth today</th>
+                  <th>vs waiting</th>
+                </tr>
+              </thead>
+              <tbody id="optionRows"></tbody>
+            </table>
+          </div>
+          <div style="margin-top: 14px;">
+            <div class="verdict" id="discountVerdict"><p id="discountHeadline">&mdash;</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Interest, month by month</h2></div>
+        <div class="scroll tall">
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Opening</th>
+                <th>Interest</th>
+                <th>Closing</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>The letter to send</h2>
+          <span><button type="button" class="copy" id="copyBtn">Copy</button><span class="copy-status" id="copyStatus"></span></span>
+        </div>
+        <div class="panel-body">
+          <pre class="letter" id="letter">&mdash;</pre>
+        </div>
+      </section>
+
+      <div class="colophon">
+        <p>
+          <strong>Rules applied.</strong> MSMED Act 2006 s.2(n): only a micro or small enterprise
+          that has filed a Udyam memorandum is a "supplier". s.15: payment falls due on the agreed
+          date, which may not exceed 45 days from acceptance; with no written agreement, 15 days.
+          s.16: compound interest with monthly rests at three times the RBI bank rate from the
+          appointed day. Classification follows notification S.O. 1364(E) of 21 March 2025.
+          s.43B(h) of the Income Tax Act denies the buyer a deduction until the year of actual
+          payment, and reaches micro and small enterprises only &mdash; not medium, and not traders.
+        </p>
+        <p>
+          <strong>Conventions and limits.</strong> Whole 30-day months compound and the trailing
+          part-month accrues simple, pro-rated over 30 days; the statute does not prescribe a
+          day-count, so reconcile against your auditor's basis. The bank rate is treated as
+          constant, whereas s.16 strictly applies the rate notified from time to time. Options are
+          compared on present value and assume the buyer actually pays on the date you enter. This
+          is a computation from the figures you supply, not legal or tax advice.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*__ENGINE__*/
+
+/* ---------- presentation ---------- */
+
+const el = (id) => document.getElementById(id);
+const rupees = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+
+function short(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1e7) return '₹' + (n / 1e7).toFixed(2) + ' Cr';
+  if (abs >= 1e5) return '₹' + (n / 1e5).toFixed(2) + ' L';
+  return rupees(n);
+}
+
+function cell(text, isNum) {
+  const td = document.createElement('td');
+  if (isNum) td.className = 'num';
+  td.textContent = text;
+  return td;
+}
+
+function row(tbody, cells, cls) {
+  const tr = document.createElement('tr');
+  if (cls) tr.className = cls;
+  cells.forEach(([text, isNum]) => tr.appendChild(cell(text, isNum)));
+  tbody.appendChild(tr);
+  return tr;
+}
+
+function setVerdict(node, tone) {
+  node.className = 'verdict' + (tone ? ' is-' + tone : '');
+}
+
+/* ---------- the clock ---------- */
+
+function drawClock(position) {
+  const W = 720, H = 150;
+  const padL = 16, padR = 16, trackY = 62, trackH = 26;
+
+  const { timing, daysOutstanding, daysOverdue } = position;
+  const span = Math.max(timing.requestedDays, daysOutstanding, timing.allowedDays, 1) * 1.06;
+  const x = (d) => padL + (d / span) * (W - padL - padR);
+
+  const withinEnd = Math.min(daysOutstanding, timing.allowedDays);
+  const parts = [];
+
+  // Base track
+  parts.push(`<rect x="${padL}" y="${trackY}" width="${W - padL - padR}" height="${trackH}" fill="var(--surface-sunk)" stroke="var(--rule)" />`);
+
+  // Inside the statutory period
+  parts.push(`<rect x="${padL}" y="${trackY}" width="${(x(withinEnd) - padL).toFixed(1)}" height="${trackH}" fill="var(--accent)" opacity="0.85" />`);
+
+  // Overdue
+  if (daysOverdue > 0) {
+    parts.push(`<rect x="${x(timing.allowedDays).toFixed(1)}" y="${trackY}" width="${(x(daysOutstanding) - x(timing.allowedDays)).toFixed(1)}" height="${trackH}" fill="var(--alarm)" />`);
+  }
+
+  // The part of the agreed term the Act strikes out
+  if (timing.daysVoided > 0) {
+    const x1 = x(timing.allowedDays), x2 = x(timing.requestedDays);
+    parts.push(`<rect x="${x1.toFixed(1)}" y="${trackY - 16}" width="${(x2 - x1).toFixed(1)}" height="12" fill="none" stroke="var(--ink-faint)" stroke-width="1" stroke-dasharray="3 3" />`);
+    parts.push(`<text x="${((x1 + x2) / 2).toFixed(1)}" y="${trackY - 21}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">${timing.daysVoided}d void under s.15</text>`);
+  }
+
+  const marker = (day, label, colour, above) => {
+    const px = x(day);
+    const y1 = above ? trackY - 4 : trackY + trackH + 4;
+    const y2 = above ? trackY - 30 : trackY + trackH + 26;
+    return `<line x1="${px.toFixed(1)}" y1="${y1}" x2="${px.toFixed(1)}" y2="${y2}" stroke="${colour}" stroke-width="1.5" />` +
+      `<text x="${px.toFixed(1)}" y="${above ? y2 - 5 : y2 + 12}" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="600" fill="${colour}">${label}</text>`;
+  };
+
+  parts.push(marker(timing.allowedDays, `Due · day ${timing.allowedDays}`, 'var(--accent)', false));
+  parts.push(marker(daysOutstanding, `Today · day ${daysOutstanding}`, daysOverdue > 0 ? 'var(--alarm)' : 'var(--good)', true));
+
+  parts.push(`<text x="${padL}" y="${trackY + trackH + 18}" font-family="var(--mono)" font-size="10" fill="var(--ink-faint)">Accepted</text>`);
+
+  el('clock').innerHTML =
+    `<svg class="clock" viewBox="0 0 ${W} ${H}" role="img" aria-label="Timeline from acceptance through the statutory due date to today, with the overdue period marked">${parts.join('')}</svg>`;
+}
+
+/* ---------- inputs ---------- */
+
+const num = (id) => {
+  const v = parseFloat(el(id).value);
+  return Number.isFinite(v) ? v : 0;
+};
+
+function readInput() {
+  return {
+    invoiceAmount: num('invoiceAmount'),
+    acceptanceDate: el('acceptanceDate').value,
+    agreedDays: num('agreedDays'),
+    asOfDate: el('asOfDate').value,
+    expectedPaymentDate: el('expectedPaymentDate').value,
+    investmentCr: num('investmentCr'),
+    turnoverCr: num('turnoverCr'),
+    udyamRegistered: el('udyamRegistered').checked,
+    hasWrittenAgreement: el('hasWrittenAgreement').checked,
+    isTrader: el('isTrader').checked,
+    costOfCapitalPct: num('costOfCapitalPct'),
+    factoringRatePct: num('factoringRatePct'),
+    discountPct: num('discountPct'),
+    discountDays: num('discountDays'),
+    buyerTaxRatePct: num('buyerTaxRatePct'),
+    bankRatePct: num('bankRatePct'),
+  };
+}
+
+function validate(input) {
+  if (!input.acceptanceDate || !input.asOfDate || !input.expectedPaymentDate) {
+    return 'Fill in all three dates to see the position.';
+  }
+  if (daysBetween(input.acceptanceDate, input.asOfDate) < 0) {
+    return 'Today cannot fall before the goods were accepted. Check the acceptance date.';
+  }
+  if (daysBetween(input.acceptanceDate, input.expectedPaymentDate) < 0) {
+    return 'The expected payment date falls before the goods were accepted.';
+  }
+  if (!(input.invoiceAmount > 0)) return 'Enter the invoice amount.';
+  return null;
+}
+
+/* ---------- render ---------- */
+
+let currentLetter = '';
+
+function render() {
+  const input = readInput();
+
+  const problem = validate(input);
+  el('errorBox').innerHTML = problem ? `<div class="error">${problem}</div>` : '';
+  if (problem) return;
+
+  const a = assess(input);
+  const p = a.position;
+
+  /* clock + headline */
+  drawClock(p);
+  el('fDays').textContent = p.daysOverdue;
+  el('fInterest').textContent = rupees(p.interest.interest);
+  el('fTotal').textContent = short(p.totalClaimable);
+
+  el('tierPill').textContent = p.category + ' enterprise';
+  el('tierPill').className = 'pill ' + (p.protections.msmedDelayedPayment ? 'good' : 'alarm');
+
+  el('tRate').textContent = p.interest.annualRatePct.toFixed(2) + '%';
+  el('tRateSub').textContent = p.protections.msmedDelayedPayment
+    ? '3 × bank rate, compounded monthly'
+    : 'not available to you';
+
+  el('tDue').textContent = isoDate(p.timing.dueDate);
+  el('tDueSub').textContent = p.timing.daysVoided > 0
+    ? `day ${p.timing.allowedDays}, not day ${p.timing.requestedDays}`
+    : `day ${p.timing.allowedDays} as agreed`;
+
+  el('tCarry').textContent = rupees(a.supplierCarry);
+  el('tCarrySub').textContent = `${a.waitDays} days at ${input.costOfCapitalPct}%`;
+
+  el('tBuyer').textContent = rupees(a.exposure.taxPulledForward);
+  el('tBuyerSub').textContent = a.exposure.disallowed ? 'tax pulled forward' : 'no disallowance';
+
+  /* leverage */
+  if (!p.protections.msmedDelayedPayment) {
+    setVerdict(el('leverageVerdict'), 'alarm');
+    el('leverageHeadline').innerHTML =
+      'You have <span class="big">no statutory position</span> on this invoice.';
+    el('leverageDetail').textContent = p.protections.blockers.join(' ');
+  } else if (a.exposure.disallowed) {
+    setVerdict(el('leverageVerdict'), 'good');
+    el('leverageHeadline').innerHTML =
+      `Stalling costs your buyer <span class="big">${rupees(a.exposure.taxPulledForward)}</span> in tax ` +
+      `pulled forward, against <span class="big">${rupees(a.supplierCarry)}</span> that the wait costs you — ` +
+      `<span class="big">${a.leverageRatio.toFixed(1)}×</span> more painful for them than for you.`;
+    el('leverageDetail').textContent =
+      `The invoice is still unpaid when their year closes on ${a.exposure.yearEndIso}, so under s.43B(h) ` +
+      `${rupees(a.exposure.disallowedAmount)} is disallowed and the deduction only returns in the year ` +
+      `they actually pay. Say this out loud to their finance team, not to procurement.`;
+  } else {
+    setVerdict(el('leverageVerdict'), 'warn');
+    const best = a.calendar.filter((r) => r.hasLeverage);
+    el('leverageHeadline').innerHTML =
+      `You can invoice <span class="big">${rupees(p.interest.interest)}</span> of s.16 interest, but you hold ` +
+      `<span class="big">no s.43B(h) leverage</span> — ${a.exposure.reason.toLowerCase()}.`;
+    el('leverageDetail').textContent = best.length
+      ? `This is a matter of timing, not of terms. The same invoice for the same amount, raised in ` +
+        `${best[0].month} instead, would put ${rupees(best[0].taxPulledForward)} of the buyer's deduction ` +
+        `at risk on the same lateness. See the calendar below.`
+      : `Even a substantial delay would not push this past their year end.`;
+  }
+
+  /* calendar */
+  const cal = el('calendar');
+  cal.innerHTML = '';
+  for (const r of a.calendar) {
+    const div = document.createElement('div');
+    div.className = 'month' + (r.hasLeverage ? ' has-leverage' : '');
+    const m = document.createElement('span'); m.className = 'm'; m.textContent = r.month.slice(0, 3);
+    const d = document.createElement('div'); d.className = 'd';
+    d.textContent = r.hasLeverage ? 'leverage' : String(r.daysLateToTrigger) + 'd';
+    const t = document.createElement('span'); t.className = 't';
+    t.textContent = r.hasLeverage ? 'from day one late' : 'late before it bites';
+    div.appendChild(m); div.appendChild(d); div.appendChild(t);
+    cal.appendChild(div);
+  }
+  const withLeverage = a.calendar.filter((r) => r.hasLeverage).length;
+  el('calendarNote').textContent =
+    `Holding this buyer's lateness constant and moving only the invoice month: ` +
+    `${withLeverage} of 12 months put the buyer's tax deduction at risk. Because s.43B(h) tests what is ` +
+    `unpaid at 31 March, an invoice raised early in the financial year needs the buyer to be far later ` +
+    `before it bites than the identical invoice raised in the final quarter.`;
+
+  /* options */
+  const oBody = el('optionRows');
+  oBody.innerHTML = '';
+  for (const o of a.options.ranked) {
+    row(oBody, [
+      [o.label, false],
+      [short(o.receives), true],
+      [String(o.onDay), true],
+      [short(o.npv), true],
+      [(o.gainVsWaiting > 0 ? '+' : '') + short(o.gainVsWaiting), true],
+    ], o === a.options.best ? 'pick' : '');
+  }
+
+  const d = a.discount;
+  if (d.offeredAnnualisedPct == null || d.breakEvenPct == null) {
+    setVerdict(el('discountVerdict'), 'warn');
+    el('discountHeadline').textContent =
+      'Enter a discount and an earlier payment day to price what they are asking for.';
+  } else if (d.worthGranting) {
+    setVerdict(el('discountVerdict'), 'good');
+    el('discountHeadline').innerHTML =
+      `Their ${d.offeredPct}% for payment on day ${input.discountDays} prices at ` +
+      `<span class="big">${d.offeredAnnualisedPct.toFixed(1)}%</span> a year. Money costs you ` +
+      `${input.costOfCapitalPct}%, so you could go as high as ` +
+      `<span class="big">${d.breakEvenPct.toFixed(2)}%</span> before it stops being worth it.`;
+  } else {
+    setVerdict(el('discountVerdict'), 'alarm');
+    el('discountHeadline').innerHTML =
+      `Refuse. Their ${d.offeredPct}% for payment on day ${input.discountDays} prices at ` +
+      `<span class="big">${d.offeredAnnualisedPct.toFixed(1)}%</span> a year — dearer than your own ` +
+      `${input.costOfCapitalPct}% funding. Counter at <span class="big">${d.breakEvenPct.toFixed(2)}%</span>.`;
+  }
+
+  /* schedule */
+  const sBody = el('scheduleRows');
+  sBody.innerHTML = '';
+  if (!p.schedule.length) {
+    row(sBody, [['No statutory interest accrues on this invoice.', false], ['—', true], ['—', true], ['—', true]]);
+  } else {
+    for (const r of p.schedule) {
+      row(sBody, [[r.period, false], [rupees(r.opening), true], [rupees(r.interest), true], [rupees(r.closing), true]]);
+    }
+  }
+
+  /* letter */
+  currentLetter = draftDemand({ assessment: a });
+  el('letter').textContent = currentLetter;
+  el('copyStatus').textContent = '';
+}
+
+el('copyBtn').addEventListener('click', async () => {
+  const status = el('copyStatus');
+  try {
+    await navigator.clipboard.writeText(currentLetter);
+    status.textContent = 'Copied.';
+  } catch {
+    status.textContent = 'Copy blocked here — select the text and copy it.';
+  }
+});
+
+el('controls').addEventListener('input', render);
+el('controls').addEventListener('change', render);
+render();
+</script>
